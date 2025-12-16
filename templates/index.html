@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Objetivos 2026 - Planificador en Pareja</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        }
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div id="app" class="min-h-screen p-6">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800">🎯 Objetivos 2026</h1>
+                        <p class="text-gray-600 mt-1">Planificación y seguimiento de metas en pareja</p>
+                        <p id="status" class="text-green-600 text-sm mt-2"></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="recargarDatos()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            🔄 Actualizar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Estadísticas -->
+                <div id="estadisticas" class="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Formulario -->
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">➕ Agregar Nuevo Objetivo</h2>
+                <form id="formNuevoObjetivo" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Categoría</label>
+                        <select id="categoria" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                            <option>Salud</option>
+                            <option>Finanzas</option>
+                            <option>Relación</option>
+                            <option>Desarrollo Personal</option>
+                            <option>Carrera</option>
+                            <option>Hogar</option>
+                            <option>Viajes/Ocio</option>
+                            <option>Familia</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Responsable</label>
+                        <select id="responsable" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                            <option>Ambos</option>
+                            <option>Persona 1</option>
+                            <option>Persona 2</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Objetivo Principal *</label>
+                        <input type="text" id="objetivo" placeholder="Ej: Ahorrar $10,000 para vacaciones" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Meta Q1 (Ene-Mar)</label>
+                        <input type="text" id="metaQ1" placeholder="Meta del primer trimestre"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Meta Q2 (Abr-Jun)</label>
+                        <input type="text" id="metaQ2" placeholder="Meta del segundo trimestre"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Meta Q3 (Jul-Sep)</label>
+                        <input type="text" id="metaQ3" placeholder="Meta del tercer trimestre"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Meta Q4 (Oct-Dic)</label>
+                        <input type="text" id="metaQ4" placeholder="Meta del cuarto trimestre"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                            ➕ Agregar Objetivo
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Lista de objetivos -->
+            <div id="listaObjetivos" class="space-y-4">
+                <!-- Se llenará dinámicamente -->
+            </div>
+
+            <!-- Tips -->
+            <div class="mt-6 bg-indigo-50 rounded-lg p-6">
+                <h3 class="font-bold text-indigo-900 mb-3">💡 Ventajas de esta versión:</h3>
+                <ul class="space-y-2 text-sm text-indigo-800">
+                    <li>✓ Los datos se guardan en una base de datos real</li>
+                    <li>✓ Se sincronizan automáticamente entre todos los dispositivos</li>
+                    <li>✓ No se pierden si borras el caché del navegador</li>
+                    <li>✓ Puedes acceder desde cualquier lugar con internet</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '';  // Está en el mismo servidor
+
+        // ==================== FUNCIONES DE API ====================
+        
+        async function cargarObjetivos() {
+            try {
+                const response = await fetch(`${API_URL}/api/objetivos`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderizarObjetivos(data.data);
+                    mostrarEstado('✓ Datos cargados', 'green');
+                }
+            } catch (error) {
+                console.error('Error cargando objetivos:', error);
+                mostrarEstado('✗ Error cargando datos', 'red');
+            }
+        }
+
+        async function cargarEstadisticas() {
+            try {
+                const response = await fetch(`${API_URL}/api/estadisticas`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderizarEstadisticas(data.data);
+                }
+            } catch (error) {
+                console.error('Error cargando estadísticas:', error);
+            }
+        }
+
+        async function agregarObjetivo(datos) {
+            try {
+                const response = await fetch(`${API_URL}/api/objetivos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarEstado('✓ Objetivo agregado', 'green');
+                    recargarDatos();
+                }
+            } catch (error) {
+                console.error('Error agregando objetivo:', error);
+                mostrarEstado('✗ Error al agregar', 'red');
+            }
+        }
+
+        async function actualizarObjetivo(id, campo, valor) {
+            try {
+                const response = await fetch(`${API_URL}/api/objetivos/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ [campo]: valor })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarEstado('✓ Actualizado', 'green');
+                    cargarEstadisticas();
+                }
+            } catch (error) {
+                console.error('Error actualizando objetivo:', error);
+            }
+        }
+
+        async function eliminarObjetivo(id) {
+            if (!confirm('¿Estás seguro de eliminar este objetivo?')) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/objetivos/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarEstado('✓ Objetivo eliminado', 'green');
+                    recargarDatos();
+                }
+            } catch (error) {
+                console.error('Error eliminando objetivo:', error);
+            }
+        }
+
+        // ==================== FUNCIONES DE RENDER ====================
+        
+        function renderizarEstadisticas(stats) {
+            document.getElementById('estadisticas').innerHTML = `
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-blue-600">${stats.total}</div>
+                    <div class="text-sm text-gray-600">Total Objetivos</div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-green-600">${stats.enCamino}</div>
+                    <div class="text-sm text-gray-600">En Camino</div>
+                </div>
+                <div class="bg-yellow-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-yellow-600">${stats.atencion}</div>
+                    <div class="text-sm text-gray-600">Necesitan Atención</div>
+                </div>
+                <div class="bg-red-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-red-600">${stats.urgente}</div>
+                    <div class="text-sm text-gray-600">Acción Urgente</div>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-lg">
+                    <div class="text-2xl font-bold text-indigo-600">${stats.promedioProgreso}%</div>
+                    <div class="text-sm text-gray-600">Progreso Promedio</div>
+                </div>
+            `;
+        }
+
+        function renderizarObjetivos(objetivos) {
+            const categorias = [...new Set(objetivos.map(o => o.categoria))];
+            const container = document.getElementById('listaObjetivos');
+            
+            if (objetivos.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-lg shadow-lg p-12 text-center">
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                            ¡Comienza a agregar tus objetivos para 2026!
+                        </h3>
+                        <p class="text-gray-600">Usa el formulario de arriba</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = categorias.map(categoria => {
+                const objetivosCategoria = objetivos.filter(o => o.categoria === categoria);
+                
+                return `
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">✅ ${categoria}</h3>
+                        <div class="space-y-4">
+                            ${objetivosCategoria.map(obj => `
+                                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-800 mb-1">${obj.objetivo}</h4>
+                                            <div class="text-sm text-gray-600">
+                                                Responsable: <span class="font-medium">${obj.responsable}</span>
+                                            </div>
+                                        </div>
+                                        <button onclick="eliminarObjetivo(${obj.id})" class="text-red-500 hover:text-red-700 p-1">
+                                            🗑️
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3 text-sm">
+                                        <div><span class="font-medium">Q1:</span> ${obj.metaQ1 || 'No definida'}</div>
+                                        <div><span class="font-medium">Q2:</span> ${obj.metaQ2 || 'No definida'}</div>
+                                        <div><span class="font-medium">Q3:</span> ${obj.metaQ3 || 'No definida'}</div>
+                                        <div><span class="font-medium">Q4:</span> ${obj.metaQ4 || 'No definida'}</div>
+                                    </div>
+                                    
+                                    <div class="flex items-center gap-4 flex-wrap">
+                                        <div class="flex-1 min-w-[200px]">
+                                            <label class="block text-xs text-gray-600 mb-1">Progreso</label>
+                                            <input type="range" min="0" max="100" value="${obj.progreso}" 
+                                                onchange="actualizarObjetivo(${obj.id}, 'progreso', this.value)"
+                                                class="w-full">
+                                            <div class="text-sm text-gray-600 mt-1">${obj.progreso}%</div>
+                                        </div>
+                                        <div class="flex gap-2 flex-wrap">
+                                            <button onclick="actualizarObjetivo(${obj.id}, 'estado', 'verde')"
+                                                class="px-3 py-1 rounded-full text-xs font-medium text-white bg-green-500 ${obj.estado === 'verde' ? 'ring-2 ring-offset-2 ring-gray-400' : 'opacity-50'}">
+                                                ✓ En camino
+                                            </button>
+                                            <button onclick="actualizarObjetivo(${obj.id}, 'estado', 'amarillo')"
+                                                class="px-3 py-1 rounded-full text-xs font-medium text-white bg-yellow-500 ${obj.estado === 'amarillo' ? 'ring-2 ring-offset-2 ring-gray-400' : 'opacity-50'}">
+                                                ⚠ Atención
+                                            </button>
+                                            <button onclick="actualizarObjetivo(${obj.id}, 'estado', 'rojo')"
+                                                class="px-3 py-1 rounded-full text-xs font-medium text-white bg-red-500 ${obj.estado === 'rojo' ? 'ring-2 ring-offset-2 ring-gray-400' : 'opacity-50'}">
+                                                ⚡ Urgente
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function mostrarEstado(mensaje, color) {
+            const status = document.getElementById('status');
+            status.textContent = mensaje;
+            status.style.color = color;
+            setTimeout(() => status.textContent = '', 3000);
+        }
+
+        function recargarDatos() {
+            cargarObjetivos();
+            cargarEstadisticas();
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        
+        document.getElementById('formNuevoObjetivo').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const datos = {
+                categoria: document.getElementById('categoria').value,
+                objetivo: document.getElementById('objetivo').value,
+                metaQ1: document.getElementById('metaQ1').value,
+                metaQ2: document.getElementById('metaQ2').value,
+                metaQ3: document.getElementById('metaQ3').value,
+                metaQ4: document.getElementById('metaQ4').value,
+                responsable: document.getElementById('responsable').value,
+                progreso: 0,
+                estado: 'verde'
+            };
+            
+            await agregarObjetivo(datos);
+            e.target.reset();
+        });
+
+        // Cargar datos al inicio
+        recargarDatos();
+        
+        // Auto-actualizar cada 30 segundos
+        setInterval(recargarDatos, 30000);
+    </script>
+</body>
+</html>
